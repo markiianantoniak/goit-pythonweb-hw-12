@@ -31,7 +31,7 @@ class ContactUpdate(BaseModel):
 class ContactOut(ContactBase):
     id: int
     class Config:
-        orm_mode = True
+        from_attributes = True
 from pydantic import BaseModel, EmailStr
 
 class UserOut(BaseModel):
@@ -41,4 +41,18 @@ class UserOut(BaseModel):
     verified: bool
 
     class Config:
-        orm_mode = True
+         from_attributes = True
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+class PasswordResetSet(BaseModel):
+    token: str
+    new_password: Annotated[str, Field(min_length=8)]
+from pydantic import BaseModel, EmailStr
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+class PasswordResetSet(BaseModel):
+    token: str
+    new_password: str

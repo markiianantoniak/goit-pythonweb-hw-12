@@ -4,6 +4,7 @@ from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+from app.cache import get_user_from_cache, set_user_to_cache
 from app.db import get_db
 from app import models
 import os
@@ -35,7 +36,7 @@ def decode_token(token: str) -> dict:
     return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> models.User:
+async def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     credentials_exc = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -48,7 +49,13 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     except JWTError:
         raise credentials_exc
 
+    cached_user = await get_user_from_cache(sub)
+    if cached_user:
+        return cached_user
+
     user = db.query(models.User).filter(models.User.email == sub).first()
     if not user:
         raise credentials_exc
+
+    await set_user_to_cache(user)
     return user

@@ -12,6 +12,17 @@ FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:8000")
 
 
 def send_verification_email(email: str):
+    """
+    Надсилає лист із посиланням для підтвердження email користувача.
+
+    - Генерує JWT токен з терміном дії 24 години.
+    - Формує посилання для верифікації на основі FRONTEND_BASE_URL.
+    - Створює та відправляє email через SMTP.
+    - Якщо SMTP-конфігурація відсутня — виводить повідомлення у консоль і пропускає відправку.
+
+    :param email: Email-адреса користувача, якому надсилається лист.
+    :return: Згенерований токен підтвердження або None, якщо SMTP не налаштований.
+    """
     if not SMTP_HOST or not SMTP_USER or not SMTP_PASSWORD or not EMAIL_FROM:
         print("SMTP config is missing, skipping email sending.")
         return None

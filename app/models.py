@@ -1,5 +1,10 @@
 from sqlalchemy import Column, Integer, String, Boolean, Date
 from .db import Base
+import enum
+
+class UserRole(str, enum.Enum):
+    user = "user"
+    admin = "admin"
 
 class User(Base):
     __tablename__ = "users"
@@ -9,7 +14,7 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     verified = Column(Boolean, default=False)
-
+    confirmed = Column(Boolean, default=False)
 class Contact(Base):
     __tablename__ = "contacts"
 
